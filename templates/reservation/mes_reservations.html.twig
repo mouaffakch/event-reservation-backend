@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Réservations{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1 class="mb-4">Mes Réservations</h1>
+
+    {# Affichage des messages Flash (Succès/Erreur) #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <table class="table table-striped shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Événement</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for res in reservations %}
+            <tr>
+                <td>{{ res.event.titre }}</td>
+                <td>{{ res.event.date|date('d/m/Y H:i') }}</td>
+                <td>
+                    <a href="{{ path('app_reservation_delete', {id: res.id}) }}" 
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Es-tu sûr de vouloir annuler ?')">
+                       Annuler
+                    </a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="3" class="text-center text-muted">Vous n'avez pas encore de réservations.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_event_index') }}" class="btn btn-secondary mt-3">Retour aux événements</a>
+</div>
+{% endblock %}

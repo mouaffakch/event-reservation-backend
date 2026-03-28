@@ -35,4 +35,27 @@
     <a href="{{ path('app_event_edit', {'id': event.id}) }}">edit</a>
 
     {{ include('event/_delete_form.html.twig') }}
+    <hr>
+<h3>Participants inscrits ({{ event.reservations|length }})</h3>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Email de l'utilisateur</th>
+            <th>ID Réservation</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for res in event.reservations %}
+        <tr>
+            <td>{{ res.user.email }}</td>
+            <td>#{{ res.id }}</td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="2" class="text-muted">Aucune réservation pour le moment.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
 {% endblock %}

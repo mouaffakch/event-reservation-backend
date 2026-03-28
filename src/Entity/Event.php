@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Entity;
-
+use Symfony\Component\Validator\Constraints as Assert;
 use App\Repository\EventRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -23,9 +23,11 @@ class Event
     private ?string $description = null;
 
     #[ORM\Column]
+    #[Assert\Positive(message: "Le prix ne peut pas être négatif !")]
     private ?float $price = null;
 
-    #[ORM\Column]
+    #[ORM\Column(type: 'datetime')]
+    #[Assert\GreaterThan('today', message: "L'événement doit être dans le futur !")] 
     private ?\DateTimeImmutable $eventDate = null;
 
     /**
@@ -34,9 +36,16 @@ class Event
     #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'event')]
     private Collection $reservations;
 
+    /**
+     * @var Collection<int, Reservation>
+     */
+    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'evenement')]
+    private Collection $user;
+
     public function __construct()
     {
         $this->reservations = new ArrayCollection();
+        $this->user = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -116,6 +125,36 @@ class Event
             // set the owning side to null (unless already changed)
             if ($reservation->getEvent() === $this) {
                 $reservation->setEvent(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Reservation>
+     */
+    public function getUser(): Collection
+    {
+        return $this->user;
+    }
+
+    public function addUser(Reservation $user): static
+    {
+        if (!$this->user->contains($user)) {
+            $this->user->add($user);
+            $user->setEvenement($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUser(Reservation $user): static
+    {
+        if ($this->user->removeElement($user)) {
+            // set the owning side to null (unless already changed)
+            if ($user->getEvenement() === $this) {
+                $user->setEvenement(null);
             }
         }
 

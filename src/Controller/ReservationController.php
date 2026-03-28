@@ -2,80 +2,67 @@
 
 namespace App\Controller;
 
+use App\Entity\Event;
 use App\Entity\Reservation;
-use App\Form\ReservationType;
-use App\Repository\ReservationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Annotation\Route;
 
-#[Route('/reservation')]
-final class ReservationController extends AbstractController
+class ReservationController extends AbstractController
 {
-    #[Route(name: 'app_reservation_index', methods: ['GET'])]
-    public function index(ReservationRepository $reservationRepository): Response
+    #[Route('/reserve/{id}', name: 'app_reserve_event')]
+    public function reserver(Event $event, EntityManagerInterface $em): Response
     {
-        return $this->render('reservation/index.html.twig', [
-            'reservations' => $reservationRepository->findAll(),
-        ]);
-    }
+        
+        $user = $this->getUser();
 
-    #[Route('/new', name: 'app_reservation_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
-    {
+        
+        if (!$user) {
+            $this->addFlash('danger', 'Connectez-vous pour réserver !');
+            return $this->redirectToRoute('app_login');
+        }
+
+       
         $reservation = new Reservation();
-        $form = $this->createForm(ReservationType::class, $reservation);
-        $form->handleRequest($request);
+        $reservation->setEvenement($event); 
+        $reservation->setUser($user);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($reservation);
-            $entityManager->flush();
+       
+        $em->persist($reservation);
+        $em->flush();
 
-            return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
-        }
+        
+        $this->addFlash('success', 'Place réservée avec succès !');
 
-        return $this->render('reservation/new.html.twig', [
-            'reservation' => $reservation,
-            'form' => $form,
-        ]);
+        return $this->redirectToRoute('app_event_index');
+    }
+    #[Route('/reservation/delete/{id}', name: 'app_reservation_delete', methods: ['POST', 'GET'])]
+public function delete(Reservation $reservation, EntityManagerInterface $em): Response
+{
+    // Sécurité : Vérifier que c'est bien la réservation de l'utilisateur connecté
+    if ($reservation->getUser() === $this->getUser()) {
+        $em->remove($reservation);
+        $em->flush();
+        $this->addFlash('success', 'Réservation annulée.');
     }
 
-    #[Route('/{id}', name: 'app_reservation_show', methods: ['GET'])]
-    public function show(Reservation $reservation): Response
-    {
-        return $this->render('reservation/show.html.twig', [
-            'reservation' => $reservation,
-        ]);
-    }
-
-    #[Route('/{id}/edit', name: 'app_reservation_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Reservation $reservation, EntityManagerInterface $entityManager): Response
-    {
-        $form = $this->createForm(ReservationType::class, $reservation);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
-
-            return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
-        }
-
-        return $this->render('reservation/edit.html.twig', [
-            'reservation' => $reservation,
-            'form' => $form,
-        ]);
-    }
-
-    #[Route('/{id}', name: 'app_reservation_delete', methods: ['POST'])]
-    public function delete(Request $request, Reservation $reservation, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->isCsrfTokenValid('delete'.$reservation->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($reservation);
-            $entityManager->flush();
-        }
-
-        return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
-    }
+    return $this->redirectToRoute('app_my_reservations');
+}
+    #[Route('/mes-reservations', name: 'app_my_reservations')]
+public function mesReservations(): Response
+{
+    $user = $this->getUser();
+    
+    return $this->render('reservation/mes_reservations.html.twig', [
+        'reservations' => $user->getReservations(),
+    ]);
+}
+#[Route('/mes-reservations', name: 'app_my_reservations')]
+public function index(ReservationRepository $repo): Response
+{
+    return $this->render('reservation/index.html.twig', [
+        'reservations' => $repo->findAll(), 
+    ]);
+}
 }
