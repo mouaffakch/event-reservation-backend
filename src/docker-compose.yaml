@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  database:
+    image: mysql:8.0
+    container_name: symfony_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: event_reservation
+    ports:
+      - "3307:3306"
+
+  api:
+    build: .
+    container_name: symfony_app
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "8000:8000"
+    depends_on:
+      - database

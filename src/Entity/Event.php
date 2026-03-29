@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Entity;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use App\Repository\EventRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -14,22 +15,26 @@ class Event
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['event:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['event:read'])]
     private ?string $title = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['event:read'])]
     private ?string $description = null;
 
     #[ORM\Column]
     #[Assert\Positive(message: "Le prix ne peut pas être négatif !")]
+    #[Groups(['event:read'])]
     private ?float $price = null;
 
     #[ORM\Column(type: 'datetime')]
     #[Assert\GreaterThan('today', message: "L'événement doit être dans le futur !")] 
-    private ?\DateTimeImmutable $eventDate = null;
-
+    #[Groups(['event:read'])]
+    private $eventDate;
     /**
      * @var Collection<int, Reservation>
      */
@@ -94,12 +99,11 @@ class Event
         return $this->eventDate;
     }
 
-    public function setEventDate(\DateTimeImmutable $eventDate): static
-    {
-        $this->eventDate = $eventDate;
-
-        return $this;
-    }
+    public function setEventDate(?\DateTimeInterface $eventDate): self
+{
+    $this->eventDate = $eventDate;
+    return $this;
+}
 
     /**
      * @return Collection<int, Reservation>

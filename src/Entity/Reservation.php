@@ -27,7 +27,7 @@ class Reservation
     private ?Event $event = null;
 
     #[ORM\ManyToOne(inversedBy: 'user')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?Event $evenement = null;
 
     #[ORM\ManyToOne(inversedBy: 'reservations')]

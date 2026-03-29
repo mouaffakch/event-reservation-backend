@@ -12,6 +12,8 @@
         "doctrine/orm": "^3.6",
         "gesdinet/jwt-refresh-token-bundle": "^1.5",
         "lexik/jwt-authentication-bundle": "^2.21",
+        "nelmio/cors-bundle": "^2.6",
+        "symfony/apache-pack": "*",
         "symfony/console": "6.4.*",
         "symfony/dotenv": "6.4.*",
         "symfony/flex": "^2",
@@ -23,7 +25,8 @@
         "symfony/twig-bundle": "6.4.*",
         "symfony/validator": "6.4.*",
         "symfony/yaml": "6.4.*",
-        "symfonycasts/verify-email-bundle": "^1.18"
+        "symfonycasts/verify-email-bundle": "^1.18",
+        "web-auth/webauthn-symfony-bundle": "^4.9"
     },
     "config": {
         "allow-plugins": {
